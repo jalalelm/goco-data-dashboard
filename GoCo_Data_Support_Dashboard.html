@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoCo Data Support — Ultimate Animated Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* -----------------------------------
+   1. BASE STRUCTURE (LIGHT & DARK)
+----------------------------------- */
+:root {
+  --bg-gradient: linear-gradient(135deg, #f3f6fa 0%, #e5ecf5 100%);
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --surface-hover: rgba(255, 255, 255, 0.95);
+  --border: rgba(18, 25, 38, 0.08);
+  
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  
+  --success: #10b981; --success-bg: rgba(16, 185, 129, 0.15);
+  --warning: #f59e0b; --warning-bg: rgba(245, 158, 11, 0.15);
+  --danger: #ef4444;  --danger-bg: rgba(239, 68, 68, 0.15);
+  --info: #0ea5e9;    --info-bg: rgba(14, 165, 233, 0.15);
+
+  --shadow-heavy: 0 20px 40px -8px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(255,255,255,0.5) inset;
+  --shadow-float: 0 30px 60px -12px var(--primary-glow-base, rgba(0,0,0,0.2)), 0 0 0 1px rgba(255,255,255,0.8) inset;
+  
+  --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px;
+  --bezier: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: all 0.4s var(--bezier);
+}
+
+:root[data-mode="dark"] {
+  --bg-gradient: linear-gradient(135deg, #0B1121 0%, #060913 100%);
+  --glass-bg: rgba(15, 23, 42, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(30, 41, 59, 0.8);
+  --border: rgba(255, 255, 255, 0.08);
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-light: #475569;
+
+  --shadow-heavy: 0 20px 40px -8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  --shadow-float: 0 30px 60px -12px var(--primary-glow-base, rgba(0,0,0,0.3)), 0 0 0 1px rgba(255,255,255,0.1) inset;
+}
+
+/* -----------------------------------
+   2. 10 PREMIUM ACCENT THEMES
+----------------------------------- */
+:root[data-accent="indigo"] { --primary: #4F46E5; --text-on-primary: #ffffff; --primary-glow: rgba(79, 70, 229, 0.4); --primary-glow-base: rgba(79, 70, 229, 0.2); --primary-light: rgba(79, 70, 229, 0.15); }
+:root[data-mode="dark"][data-accent="indigo"] { --primary: #818CF8; --text-on-primary: #1e1b4b; --primary-glow: rgba(129, 140, 248, 0.5); --primary-glow-base: rgba(129, 140, 248, 0.3); --primary-light: rgba(129, 140, 248, 0.2); }
+
+:root[data-accent="emerald"] { --primary: #059669; --text-on-primary: #ffffff; --primary-glow: rgba(5, 150, 105, 0.4); --primary-glow-base: rgba(5, 150, 105, 0.2); --primary-light: rgba(5, 150, 105, 0.15); }
+:root[data-mode="dark"][data-accent="emerald"] { --primary: #34D399; --text-on-primary: #022c22; --primary-glow: rgba(52, 211, 153, 0.5); --primary-glow-base: rgba(52, 211, 153, 0.3); --primary-light: rgba(52, 211, 153, 0.2); }
+
+:root[data-accent="rose"] { --primary: #E11D48; --text-on-primary: #ffffff; --primary-glow: rgba(225, 29, 72, 0.4); --primary-glow-base: rgba(225, 29, 72, 0.2); --primary-light: rgba(225, 29, 72, 0.15); }
+:root[data-mode="dark"][data-accent="rose"] { --primary: #FB7185; --text-on-primary: #4c0519; --primary-glow: rgba(251, 113, 133, 0.5); --primary-glow-base: rgba(251, 113, 133, 0.3); --primary-light: rgba(251, 113, 133, 0.2); }
+
+:root[data-accent="amber"] { --primary: #D97706; --text-on-primary: #ffffff; --primary-glow: rgba(217, 119, 6, 0.4); --primary-glow-base: rgba(217, 119, 6, 0.2); --primary-light: rgba(217, 119, 6, 0.15); }
+:root[data-mode="dark"][data-accent="amber"] { --primary: #FBBF24; --text-on-primary: #451a03; --primary-glow: rgba(251, 191, 36, 0.5); --primary-glow-base: rgba(251, 191, 36, 0.3); --primary-light: rgba(251, 191, 36, 0.2); }
+
+:root[data-accent="ocean"] { --primary: #0284C7; --text-on-primary: #ffffff; --primary-glow: rgba(2, 132, 199, 0.4); --primary-glow-base: rgba(2, 132, 199, 0.2); --primary-light: rgba(2, 132, 199, 0.15); }
+:root[data-mode="dark"][data-accent="ocean"] { --primary: #38BDF8; --text-on-primary: #082f49; --primary-glow: rgba(56, 189, 248, 0.5); --primary-glow-base: rgba(56, 189, 248, 0.3); --primary-light: rgba(56, 189, 248, 0.2); }
+
+:root[data-accent="violet"] { --primary: #7C3AED; --text-on-primary: #ffffff; --primary-glow: rgba(124, 58, 237, 0.4); --primary-glow-base: rgba(124, 58, 237, 0.2); --primary-light: rgba(124, 58, 237, 0.15); }
+:root[data-mode="dark"][data-accent="violet"] { --primary: #A78BFA; --text-on-primary: #2e1065; --primary-glow: rgba(167, 139, 250, 0.5); --primary-glow-base: rgba(167, 139, 250, 0.3); --primary-light: rgba(167, 139, 250, 0.2); }
+
+:root[data-accent="monochrome"] { --primary: #0F172A; --text-on-primary: #ffffff; --primary-glow: rgba(15, 23, 42, 0.4); --primary-glow-base: rgba(15, 23, 42, 0.2); --primary-light: rgba(15, 23, 42, 0.1); }
+:root[data-mode="dark"][data-accent="monochrome"] { --primary: #F8FAFC; --text-on-primary: #0f172a; --primary-glow: rgba(248, 250, 252, 0.5); --primary-glow-base: rgba(248, 250, 252, 0.2); --primary-light: rgba(248, 250, 252, 0.15); }
+
+:root[data-accent="cherry"] { --primary: #DC2626; --text-on-primary: #ffffff; --primary-glow: rgba(220, 38, 38, 0.4); --primary-glow-base: rgba(220, 38, 38, 0.2); --primary-light: rgba(220, 38, 38, 0.15); }
+:root[data-mode="dark"][data-accent="cherry"] { --primary: #F87171; --text-on-primary: #450a0a; --primary-glow: rgba(248, 113, 113, 0.5); --primary-glow-base: rgba(248, 113, 113, 0.3); --primary-light: rgba(248, 113, 113, 0.2); }
+
+:root[data-accent="teal"] { --primary: #0D9488; --text-on-primary: #ffffff; --primary-glow: rgba(13, 148, 136, 0.4); --primary-glow-base: rgba(13, 148, 136, 0.2); --primary-light: rgba(13, 148, 136, 0.15); }
+:root[data-mode="dark"][data-accent="teal"] { --primary: #2DD4BF; --text-on-primary: #042f2e; --primary-glow: rgba(45, 212, 191, 0.5); --primary-glow-base: rgba(45, 212, 191, 0.3); --primary-light: rgba(45, 212, 191, 0.2); }
+
+:root[data-accent="cyber"] { --primary: #DB2777; --text-on-primary: #ffffff; --primary-glow: rgba(219, 39, 119, 0.4); --primary-glow-base: rgba(219, 39, 119, 0.2); --primary-light: rgba(219, 39, 119, 0.15); }
+:root[data-mode="dark"][data-accent="cyber"] { --primary: #F472B6; --text-on-primary: #500724; --primary-glow: rgba(244, 114, 182, 0.5); --primary-glow-base: rgba(244, 114, 182, 0.3); --primary-light: rgba(244, 114, 182, 0.2); }
+
+
+/* -----------------------------------
+   3. CORE UI & ANIMATIONS
+----------------------------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; overflow-x: hidden; transition: var(--transition); }
+
+.art-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.5; animation: orbit 20s linear infinite; }
+.orb1 { width: 600px; height: 600px; background: var(--primary); top: -20%; left: -10%; animation-duration: 25s; transition: var(--transition); }
+.orb2 { width: 500px; height: 500px; background: var(--info); bottom: -10%; right: -10%; animation-direction: reverse; }
+.orb3 { width: 400px; height: 400px; background: var(--success); top: 30%; left: 40%; filter: blur(150px); opacity: 0.3; animation-duration: 30s; }
+@keyframes orbit { 0% { transform: rotate(0deg) translateX(50px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(50px) rotate(-360deg); } }
+
+.app-container { display: flex; height: 100vh; padding: 16px; gap: 16px; }
+
+/* Sidebar */
+.sidebar { width: 280px; background: var(--glass-bg); backdrop-filter: blur(24px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); display: flex; flex-direction: column; z-index: 50; box-shadow: var(--shadow-heavy); overflow: hidden; transition: var(--transition); }
+.brand { padding: 32px 24px; display: flex; align-items: center; gap: 16px; position: relative; }
+.brand::after { content: ''; position: absolute; bottom: 0; left: 24px; right: 24px; height: 1px; background: var(--border); }
+.logo { width: 52px; height: 52px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--primary), var(--primary-light)); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--text-on-primary); box-shadow: 0 12px 24px var(--primary-glow); transition: var(--transition); }
+.brand-text h1 { font-size: 1.4rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.03em; line-height: 1.1; }
+.brand-text .sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.nav-links { padding: 24px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.nav-item { padding: 16px 20px; border-radius: var(--radius-md); cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 16px; transition: var(--transition); position: relative; }
+.nav-item i { font-size: 1.4rem; transition: transform 0.3s var(--bezier); }
+.nav-item:hover { background: var(--surface-hover); color: var(--text-main); transform: translateX(8px); }
+.nav-item:hover i { transform: scale(1.1) rotate(-5deg); }
+.nav-item.active { background: var(--primary); color: var(--text-on-primary); box-shadow: 0 12px 24px var(--primary-glow); }
+.nav-item.active i { color: var(--text-on-primary); }
+
+/* Main Area & Topbar */
+.main-area { flex: 1; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; border-radius: var(--radius-xl); scroll-behavior: smooth; }
+.main-area::-webkit-scrollbar { display: none; }
+
+.topbar { background: var(--glass-bg); backdrop-filter: blur(24px); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 16px 32px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-heavy); transition: var(--transition); }
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 20px; }
+
+.badge { padding: 10px 20px; border-radius: 30px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: var(--transition); }
+.badge-sync.live { background: var(--success-bg); color: var(--success); }
+.badge-sync.admin { background: var(--primary-light); color: var(--primary); }
+
+.theme-select-wrapper { position: relative; }
+.theme-select-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 1.2rem; pointer-events: none; transition: var(--transition); }
+select { appearance: none; background: var(--surface-hover); border: 1px solid var(--border); color: var(--text-main); padding: 12px 20px 12px 44px; border-radius: 30px; font-size: 0.9rem; font-weight: 700; outline: none; cursor: pointer; transition: var(--transition); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+select:focus, select:hover { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light), inset 0 2px 4px rgba(0,0,0,0.02); }
+
+.theme-toggle { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-hover); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--text-main); cursor: pointer; transition: var(--transition); }
+.theme-toggle:hover { transform: rotate(15deg) scale(1.1); box-shadow: var(--shadow-heavy); border-color: var(--primary); color: var(--primary); }
+
+/* Animations */
+@keyframes slideUpSpring { 0% { opacity: 0; transform: translateY(40px) scale(0.95); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.anim { opacity: 0; animation: slideUpSpring 0.8s var(--bezier) forwards; }
+.d-1 { animation-delay: 0.1s; } .d-2 { animation-delay: 0.2s; } .d-3 { animation-delay: 0.3s; } .d-4 { animation-delay: 0.4s; }
+
+/* Glass Cards & Elements */
+.card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 32px; margin-bottom: 24px; box-shadow: var(--shadow-heavy); transition: var(--transition); }
+.card:hover { box-shadow: var(--shadow-float); border-color: var(--primary-light); }
+.card-title { font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+.card-title i { color: var(--primary); font-size: 1.6rem; padding: 8px; background: var(--primary-light); border-radius: 10px; transition: var(--transition); }
+
+.btn { padding: 14px 28px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-size: 0.95rem; font-weight: 700; transition: var(--transition); display: inline-flex; align-items: center; gap: 10px; position: relative; overflow: hidden; }
+.btn-primary { background: var(--primary); color: var(--text-on-primary); box-shadow: 0 8px 20px var(--primary-glow); }
+.btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 25px var(--primary-glow); color: var(--text-on-primary); }
+.btn-primary::after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: rgba(255,255,255,0.2); transform: rotate(45deg) translateY(-100%); transition: 0.6s; }
+.btn-primary:hover::after { transform: rotate(45deg) translateY(100%); }
+.btn-outline { background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); transform: translateY(-2px); }
+
+input[type="text"], input[type="number"], input[type="date"] { background: var(--surface-hover); border: 2px solid var(--border); color: var(--text-main); padding: 14px 20px; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 500; outline: none; transition: var(--transition); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light), inset 0 2px 4px rgba(0,0,0,0.02); }
+
+/* KPI Grid */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 32px; }
+.kpi-card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 28px; transition: var(--transition); box-shadow: var(--shadow-heavy); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.kpi-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-float); }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
+.kpi-card.green::before { background: var(--success); box-shadow: 0 0 20px var(--success); }
+.kpi-card.yellow::before { background: var(--warning); box-shadow: 0 0 20px var(--warning); }
+.kpi-card.red::before { background: var(--danger); box-shadow: 0 0 20px var(--danger); }
+
+.kpi-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.kpi-icon-wrap { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+.kpi-card.green .kpi-icon-wrap { background: var(--success-bg); color: var(--success); }
+.kpi-card.yellow .kpi-icon-wrap { background: var(--warning-bg); color: var(--warning); }
+.kpi-card.red .kpi-icon-wrap { background: var(--danger-bg); color: var(--danger); }
+
+.kpi-label { font-size: 1rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.02em; }
+.kpi-value { font-size: 2.8rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--text-main); margin-bottom: 12px; }
+.kpi-footer { border-top: 1px solid var(--border); padding-top: 16px; display: flex; justify-content: space-between; align-items: center; }
+.kpi-target { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.kpi-delta { font-size: 0.9rem; font-weight: 800; padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; }
+.kpi-delta.good { background: var(--success-bg); color: var(--success); }
+.kpi-delta.bad { background: var(--danger-bg); color: var(--danger); }
+
+/* Tables - Aligned & Centered */
+.table-wrapper { border-radius: var(--radius-lg); border: 1px solid var(--glass-border); background: var(--glass-bg); box-shadow: var(--shadow-heavy); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; text-align: center; }
+th { background: rgba(0,0,0,0.02); color: var(--text-muted); padding: 20px 24px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border); white-space: nowrap; text-align: center; }
+th:first-child { text-align: left; }
+td { padding: 20px 24px; border-bottom: 1px solid var(--border); color: var(--text-main); font-weight: 600; font-size: 1rem; transition: var(--transition); text-align: center; }
+td:first-child { text-align: left; }
+tr { transition: var(--transition); }
+tr:hover td { background: var(--surface-hover); transform: scale(1.01); }
+.team-row td { background: var(--primary-light) !important; font-weight: 800; color: var(--primary); border-top: 2px solid var(--primary); transition: var(--transition); }
+
+/* Progress */
+.progress-bar { height: 12px; background: var(--border); border-radius: 6px; overflow: hidden; margin-top: 16px; position: relative; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+.progress-fill { height: 100%; border-radius: 6px; transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden; }
+.progress-fill::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%); animation: shimmer 2s infinite; }
+@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* Selection Grids */
+.selection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.selection-box { padding: 20px 12px; border-radius: var(--radius-md); text-align: center; cursor: pointer; border: 2px solid var(--border); background: var(--surface-hover); transition: var(--transition); color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+.selection-box:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-4px); box-shadow: var(--shadow-float); }
+.selection-box.has-data { color: var(--text-main); border-color: var(--primary-light); }
+.selection-box.selected { background: var(--primary); color: var(--text-on-primary); border-color: var(--primary); box-shadow: 0 12px 24px var(--primary-glow); transform: translateY(-4px); }
+
+/* Config Cards */
+.targets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.target-config-card { background: var(--surface-hover); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; display: flex; flex-direction: column; gap: 20px; transition: var(--transition); }
+.target-config-card:hover { border-color: var(--primary); box-shadow: var(--shadow-float); transform: translateY(-4px); }
+.tc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed var(--border); padding-bottom: 16px; }
+
+/* Modals */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.4s var(--bezier); }
+.modal-overlay.open { display: flex; opacity: 1; }
+.modal { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 40px; min-width: 500px; box-shadow: 0 40px 80px rgba(0,0,0,0.4); transform: scale(0.9) translateY(40px); transition: transform 0.4s var(--bezier); }
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+/* Views */
+.view-content { display: none; }
+.view-content.active { display: block; }
+.section-title { font-size: 1.5rem; font-weight: 800; margin: 48px 0 24px; display: flex; align-items: center; gap: 12px; }
+.section-title i { color: var(--primary); padding: 10px; background: var(--primary-light); border-radius: 12px; transition: var(--transition); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+:root[data-mode="dark"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+</style>
+
+<script>
+  const files = {}
+  window.fs = { readFile: (f) => new Promise((r) => { const c = atob(files[f]||''); const a = new Uint8Array(c.length); for (let i=0; i<c.length; i++) a[i] = c.charCodeAt(i); r(a); })};
+  window.db = { get: (k) => { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+  window.user = { get: () => ({ userId: "user-id", email: "test@test.com" }) };
+</script>
+</head>
+<body>
+
+<div class="art-bg">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="app-container">
+  
+  <aside class="sidebar anim d-1">
+    <div class="brand">
+      <div class="logo"><i class="ph-bold ph-lightning"></i></div>
+      <div class="brand-text">
+        <h1>GoCo Data</h1>
+        <div class="sub">Performance Hub</div>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <div class="nav-item active" onclick="switchTab('daily', this)"><i class="ph-duotone ph-calendar-star"></i> Daily Insights</div>
+      <div class="nav-item" onclick="switchTab('weekly', this)"><i class="ph-duotone ph-calendar-check"></i> Weekly Rollup</div>
+      <div class="nav-item" onclick="switchTab('monthly', this)"><i class="ph-duotone ph-chart-polar"></i> Monthly Trends</div>
+      <div style="flex:1"></div>
+      <div class="nav-item" onclick="switchTab('settings', this)"><i class="ph-duotone ph-sliders"></i> Configuration</div>
+    </nav>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar anim d-2">
+      <div class="topbar-left">
+        <div class="badge badge-sync" id="syncBadge"><i class="ph-bold ph-spinner-gap ph-spin"></i> Connecting...</div>
+        <div style="font-size: 1rem; font-weight: 700; color: var(--text-muted); display:flex; align-items:center; gap:8px;">
+          <i class="ph-duotone ph-clock"></i> <span id="liveClock"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        
+        <div class="theme-select-wrapper">
+          <i class="ph-bold ph-palette"></i>
+          <select id="accentSelect" onchange="changeAccent(this.value)">
+            <option value="indigo">Indigo (Default)</option>
+            <option value="emerald">Emerald Green</option>
+            <option value="rose">Rose Gold</option>
+            <option value="amber">Amber Sunrise</option>
+            <option value="ocean">Ocean Blue</option>
+            <option value="violet">Deep Violet</option>
+            <option value="monochrome">Monochrome</option>
+            <option value="cherry">Cherry Red</option>
+            <option value="teal">Teal Matrix</option>
+            <option value="cyber">Cyber Pink</option>
+          </select>
+        </div>
+
+        <button class="theme-toggle" onclick="toggleMode()" title="Toggle Dark Mode" id="modeBtn">
+          <i class="ph-bold ph-moon"></i>
+        </button>
+        <div class="badge" style="background: var(--primary-light); color: var(--primary); padding: 12px 24px;">
+          <i class="ph-fill ph-users-three"></i> Data Support
+        </div>
+      </div>
+    </header>
+
+    <div class="content-wrapper">
+      <div id="tab-daily" class="view-content active"><div id="daily-content"></div></div>
+      <div id="tab-weekly" class="view-content"><div id="weekly-content"></div></div>
+      <div id="tab-monthly" class="view-content"><div id="monthly-content"></div></div>
+      <div id="tab-settings" class="view-content">
+        <div class="section-title anim d-1"><i class="ph-duotone ph-faders"></i> System Configuration</div>
+        <div class="card anim d-2">
+          <div class="card-title"><i class="ph-duotone ph-target"></i> KPI Objectives</div>
+          <div class="targets-grid" id="targetsGrid"></div>
+        </div>
+        <div class="card anim d-3">
+          <div class="card-title"><i class="ph-duotone ph-users"></i> Team Roster</div>
+          <div id="memberGrid" class="selection-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));"></div>
+          <div id="addMemberRow" style="display:none; margin-top:32px; display:flex; gap:16px;">
+            <input type="text" id="newMemberInput" placeholder="Agent Full Name..." style="flex:1;">
+            <button class="btn btn-primary" onclick="addMember()"><i class="ph-bold ph-plus"></i> Add Agent</button>
+          </div>
+        </div>
+        <div id="adminDataMgmt" style="display:none" class="anim d-4">
+          <div class="card" style="border-color: var(--danger); background: var(--danger-bg);">
+            <div class="card-title" style="color: var(--danger);"><i class="ph-duotone ph-warning-octagon"></i> Danger Zone</div>
+            <p style="font-size:1rem;color:var(--text-main);margin-bottom:24px;font-weight:600;">Wipe all imported metrics. Team roster remains intact.</p>
+            <button class="btn btn-danger" onclick="confirmClearAll()"><i class="ph-bold ph-trash"></i> Purge Database</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalConfirmBtn">Confirm Action</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let KPI_CONFIG = {
+  'AHT Live':       { field:'Individual AHT Live',    unit:'s', target:800,  threshold:900,  minimum:1100, lowerIsBetter:true,  isTeam:false, icon:'ph-headset' },
+  'AHT Nonlive':    { field:'Individual AHT Nonlive', unit:'s', target:1500, threshold:1800, minimum:2100, lowerIsBetter:true,  isTeam:false, icon:'ph-envelope-simple' },
+  'ACW':            { field:'Wrapup time',            unit:'s', target:90,   threshold:120,  minimum:180,  lowerIsBetter:true,  isTeam:false, icon:'ph-keyboard' },
+  'Classification': { field:'Ticket tagging %',       unit:'%', target:98,   threshold:96,   minimum:94,   lowerIsBetter:false, isTeam:false, icon:'ph-tag' },
+  'Time to Assign': { field:'Individual TTA',         unit:'s', target:40,   threshold:60,   minimum:75,   lowerIsBetter:true,  isTeam:false, icon:'ph-clock-countdown' },
+  'Case Age':       { field:'Team case age',          unit:'d', target:20,   threshold:30,   minimum:40,   lowerIsBetter:true,  isTeam:true, icon:'ph-hourglass-high' }
+};
+
+const KPI_NAMES = Object.keys(KPI_CONFIG);
+const DEFAULT_MEMBERS = ['Saif El Khammar','Oussama Tamim','Abdellatif Echarji','Yahya Oubedda','Idriss Bendaoud','Ahmed Amine Tibar','Saad Haman','Mouhamed El Bachir Diallo','Ikram Mahfoud','Yassine Alami Chaouni','Hamza Noury'];
+
+let allData = { daily:{}, weekly:{}, monthly:{} }, members = [], activeMembers = new Set(), charts = {}, isAdmin = false;
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+let selectedCalDate = null, selectedWeek = null, selectedMonth = null, lastDataHash = '';
+
+// Theme System Engine
+function changeAccent(accent) {
+  document.documentElement.setAttribute('data-accent', accent);
+  localStorage.setItem('goco_accent_v3', accent);
+  updateCharts();
+}
+
+function toggleMode() {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-mode') === 'dark';
+  const newMode = isDark ? 'light' : 'dark';
+  root.setAttribute('data-mode', newMode);
+  document.getElementById('modeBtn').innerHTML = `<i class="ph-bold ${newMode==='dark' ? 'ph-moon' : 'ph-sun'}"></i>`;
+  localStorage.setItem('goco_mode_v3', newMode);
+  updateCharts();
+}
+
+function updateCharts() {
+  const root = document.documentElement;
+  Chart.defaults.color = getComputedStyle(root).getPropertyValue('--text-muted').trim();
+  Chart.defaults.borderColor = getComputedStyle(root).getPropertyValue('--border').trim();
+  const activeId = document.querySelector('.view-content.active').id;
+  if(activeId === 'tab-weekly') renderWeeklyContent();
+  if(activeId === 'tab-monthly') renderMonthlyContent();
+}
+
+async function init() {
+  // Load Preferences
+  const savedMode = localStorage.getItem('goco_mode_v3') || 'light';
+  const savedAccent = localStorage.getItem('goco_accent_v3') || 'indigo';
+  
+  if(savedMode === 'dark') {
+    document.documentElement.setAttribute('data-mode', 'dark');
+    document.getElementById('modeBtn').innerHTML = `<i class="ph-bold ph-moon"></i>`;
+  }
+  document.documentElement.setAttribute('data-accent', savedAccent);
+  document.getElementById('accentSelect').value = savedAccent;
+
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('liveClock').textContent = now.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}) + ' • ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }, 1000);
+
+  const userInfo = window.user.get();
+  const saved = await window.db.get('goco_kpi_v9');
+  if (saved) {
+    members = saved.members || [...DEFAULT_MEMBERS]; activeMembers = new Set(saved.activeMembers || [...DEFAULT_MEMBERS]);
+    allData = saved.allData || { daily:{}, weekly:{}, monthly:{} };
+    if(saved.customKPIs) Object.assign(KPI_CONFIG, saved.customKPIs);
+    isAdmin = saved.adminId === userInfo.userId;
+  } else {
+    members = [...DEFAULT_MEMBERS]; activeMembers = new Set([...DEFAULT_MEMBERS]); isAdmin = true;
+    await window.db.set('goco_kpi_v9', { members, activeMembers:[...activeMembers], allData, adminId: userInfo.userId, customKPIs: KPI_CONFIG });
+  }
+  
+  selectedCalDate = toDateInput(new Date());
+  updateSyncBadge(); renderTargetsGrid(); renderMemberGrid();
+  renderDailyTab(); renderWeeklyTab(); renderMonthlyTab();
+  
+  if (isAdmin) {
+    document.getElementById('addMemberRow').style.display = 'flex';
+    document.getElementById('adminDataMgmt').style.display = 'block';
+  }
+  setInterval(pollForUpdates, 3000);
+}
+
+async function pollForUpdates() {
+  try {
+    const saved = await window.db.get('goco_kpi_v9'); if (!saved) return;
+    const hash = JSON.stringify(saved.allData) + JSON.stringify(saved.customKPIs);
+    if (hash !== lastDataHash) {
+      lastDataHash = hash; allData = saved.allData || allData;
+      if(saved.customKPIs) Object.assign(KPI_CONFIG, saved.customKPIs);
+      members = saved.members || members; activeMembers = new Set(saved.activeMembers || [...activeMembers]);
+      const activeTabId = document.querySelector('.view-content.active').id;
+      if (activeTabId === 'tab-daily') renderDailyContent();
+      else if (activeTabId === 'tab-weekly') renderWeeklyContent();
+      else if (activeTabId === 'tab-monthly') renderMonthlyContent();
+      else if (activeTabId === 'tab-settings') { renderTargetsGrid(); renderMemberGrid(); }
+      
+      const badge = document.getElementById('syncBadge');
+      badge.innerHTML = '<i class="ph-bold ph-check-circle"></i> Synced'; badge.className = 'badge badge-sync live';
+      setTimeout(()=>updateSyncBadge(), 3000);
+    }
+  } catch(e) {}
+}
+
+function updateSyncBadge() {
+  const badge = document.getElementById('syncBadge');
+  if (isAdmin) { badge.innerHTML = '<i class="ph-bold ph-crown"></i> Admin Mode'; badge.className = 'badge badge-sync admin'; }
+  else { badge.innerHTML = '<i class="ph-bold ph-broadcast"></i> Live Sync'; badge.className = 'badge badge-sync live'; }
+}
+
+async function saveState() {
+  const existing = await window.db.get('goco_kpi_v9') || {};
+  await window.db.set('goco_kpi_v9', { ...existing, members, activeMembers:[...activeMembers], allData, customKPIs: KPI_CONFIG });
+  lastDataHash = JSON.stringify(allData) + JSON.stringify(KPI_CONFIG);
+}
+
+// Analytics Core
+function toDateInput(d) { return d.toISOString().split('T')[0]; }
+function fmtDate(s) { return !s ? '' : new Date(s+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}); }
+function fmtDateShort(s) { return !s ? '' : new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
+function weekKeyToLabel(wk) { const [w, y] = wk.split('_'); const jan1 = new Date(parseInt(y), 0, 1); const mon = new Date(jan1); mon.setDate(jan1.getDate() + ((1 - jan1.getDay() + 7) % 7) + (parseInt(w.substring(1))-1)*7); const sun = new Date(mon); sun.setDate(mon.getDate() + 6); return `${mon.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} – ${sun.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}`; }
+function fmtMonth(mk) { const [y,m] = mk.split('-'); return new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}); }
+function fmtMonthShort(mk) { const [y,m] = mk.split('-'); return new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'short',year:'2-digit'}); }
+function fmtVal(v, kpi) { if(v==null)return'—'; return kpi==='Classification'?v.toFixed(1)+'%': kpi==='Case Age'?v.toFixed(1)+'d': Math.round(v)+'s'; }
+
+function getRowVal(row, fieldName) {
+    if (row[fieldName] !== undefined) return row[fieldName];
+    const normalizedField = fieldName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const key = Object.keys(row).find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === normalizedField);
+    if (key) return row[key];
+    const subKey = Object.keys(row).find(k => k.toLowerCase().includes(fieldName.toLowerCase()));
+    return subKey ? row[subKey] : null;
+}
+
+function getVal(entry, kpi) { 
+    const cfg = KPI_CONFIG[kpi], raw = entry[cfg.field]; 
+    if (raw==null) return null; 
+    
+    if (kpi === 'Classification') {
+        if(typeof raw === 'string') return parseFloat(raw.replace('%',''));
+        return raw > 1 ? raw : raw * 100;
+    }
+    
+    const n = typeof raw==='number'?raw:parseFloat(raw); 
+    return isNaN(n)?null:n; 
+}
+
+function getStatus(val, kpi) { if (val==null||isNaN(val)) return 'neutral'; const {target,threshold,minimum,lowerIsBetter} = KPI_CONFIG[kpi]; if (lowerIsBetter) { if(val<=target)return 'green'; if(val<=threshold)return 'yellow'; return 'red'; } else { if(val>=target)return 'green'; if(val>=threshold)return 'yellow'; return 'red'; } }
+function avgVals(entries, kpi) { const vals = entries.map(e=>getVal(e,kpi)).filter(v=>v!==null&&!isNaN(v)); return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null; }
+function aggByMember(entries) { const byM = {}; for(const e of entries){ if(!byM[e.member])byM[e.member]=[]; byM[e.member].push(e); } const res = {}; for(const [m,rows] of Object.entries(byM)){ res[m]={}; for(const kpi of KPI_NAMES)res[m][kpi]=avgVals(rows,kpi); } return res; }
+function aggTeam(entries) { const res = {}; for(const kpi of KPI_NAMES)res[kpi]=avgVals(entries,kpi); return res; }
+function getEntries(tab, key) { return (allData[tab]?.[key] || []).filter(e => activeMembers.has(e.member)); }
+
+function memberScore(kpis) {
+  let total=0, count=0;
+  for (const kpi of KPI_NAMES) {
+    if (KPI_CONFIG[kpi].isTeam) continue;
+    const val = kpis[kpi]; if (val==null) continue;
+    const {target,threshold,minimum,lowerIsBetter} = KPI_CONFIG[kpi]; let score;
+    if (lowerIsBetter) { if(val<=target)score=100; else if(val<=threshold)score=70; else if(val<=minimum)score=40; else score=10; }
+    else { if(val>=target)score=100; else if(val>=threshold)score=70; else if(val>=minimum)score=40; else score=10; }
+    total+=score; count++;
+  }
+  return count>0?Math.round(total/count):null;
+}
+function scoreColor(s) { if(s===null)return 'var(--text-muted)'; if(s>=80)return 'var(--success)'; if(s>=60)return 'var(--warning)'; return 'var(--danger)'; }
+
+function exportToCSV(tableId, filename) {
+  const table = document.querySelector(`#${tableId} table`); if(!table) return;
+  let csv = [];
+  for(let row of table.rows) { let cols = []; for(let cell of row.cells) cols.push(`"${cell.innerText.replace(/"/g, '""')}"`); csv.push(cols.join(',')); }
+  const a = document.createElement('a'); a.href = window.URL.createObjectURL(new Blob([csv.join('\n')], {type: 'text/csv'})); a.download = filename + '.csv'; a.click();
+}
+
+function handleFileUpload(event, tab, key, statusId) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(statusId);
+  if (statusEl) {
+      statusEl.style.color = '';
+      statusEl.innerHTML = '<i class="ph-bold ph-spinner-gap ph-spin"></i> Processing Data...';
+  }
+  
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet);
+      
+      const newEntries = [];
+      for (const row of rows) {
+        const name = getRowVal(row, 'Team member') || getRowVal(row, 'Team Member');
+        if (!name || name==='Total' || String(name).startsWith('Applied filters')) continue;
+        
+        const matched = members.find(m=>m.toLowerCase()===String(name).toLowerCase()) || name;
+        const entry = { member: matched };
+        
+        for(let k of Object.keys(KPI_CONFIG)) {
+            entry[KPI_CONFIG[k].field] = getRowVal(row, KPI_CONFIG[k].field);
+        }
+        
+        newEntries.push(entry);
+        
+        if (!members.includes(matched)) { 
+            members.push(matched); 
+            activeMembers.add(matched); 
+        }
+      }
+      
+      if (!allData[tab]) allData[tab] = {};
+      allData[tab][key] = newEntries;
+      await saveState();
+      
+      if (statusEl) { 
+          statusEl.style.color='var(--success)'; 
+          statusEl.innerHTML = `<i class="ph-bold ph-check-circle"></i> Successfully imported ${newEntries.length} records.`; 
+          setTimeout(()=> { statusEl.innerHTML=''; statusEl.style.color=''; }, 4000); 
+      }
+      
+      if(tab==='daily') renderDailyContent(); 
+      else if(tab==='weekly') renderWeeklyContent(); 
+      else renderMonthlyContent();
+      
+    } catch(err) { 
+      if(statusEl) { 
+          statusEl.style.color='var(--danger)'; 
+          statusEl.innerHTML = `<i class="ph-bold ph-warning-circle"></i> Error: ${err.message}`; 
+      } 
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = '';
+}
+
+
+// Daily View
+function renderDailyTab() {
+  document.getElementById('daily-content').innerHTML = `
+    <div class="card anim d-1" style="display:flex; justify-content:space-between; align-items:center; padding: 24px 32px;">
+      <div>
+        <div style="font-size:0.9rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Target Date</div>
+        <div style="font-size:1.8rem; font-weight:800; color:var(--primary);" id="selectedDateDisplay">Select a date</div>
+      </div>
+      <div style="display:flex; gap:16px; align-items:center;">
+        <input type="date" id="dailyDateSelect" value="${selectedCalDate}" onchange="selectedCalDate=this.value; updateDateDisplay(); renderDailyContent();" style="border-radius:30px; border-color:var(--primary);">
+        ${isAdmin ? `<button class="btn btn-primary" onclick="document.getElementById('dailyFileInput').click()"><i class="ph-bold ph-upload-simple"></i> Import Excel</button><input type="file" id="dailyFileInput" accept=".xlsx,.xls,.csv" style="display:none">` : ''}
+      </div>
+    </div>
+    <div id="dailyUploadStatus" style="font-weight:700; text-align:right; margin-bottom:16px;"></div>
+    <div id="dailyResults"></div>
+  `;
+  
+  if(isAdmin) {
+      const fileInput = document.getElementById('dailyFileInput');
+      if (fileInput) {
+          fileInput.onchange = function(e) {
+              if (!selectedCalDate) {
+                  alert('Please select a date first');
+                  return;
+              }
+              handleFileUpload(e, 'daily', selectedCalDate, 'dailyUploadStatus');
+          };
+      }
+  }
+  
+  updateDateDisplay(); renderDailyContent();
+}
+
+function updateDateDisplay() { const el=document.getElementById('selectedDateDisplay'); if(el) el.textContent=selectedCalDate?fmtDate(selectedCalDate):'No Date Selected'; }
+
+function renderDailyContent() {
+  const container = document.getElementById('dailyResults'); if(!container) return;
+  if(!selectedCalDate) return container.innerHTML = '';
+  const entries = getEntries('daily', selectedCalDate), allDates = Object.keys(allData.daily||{}).sort(), idx = allDates.indexOf(selectedCalDate), prevDate = idx>0?allDates[idx-1]:null;
+  if(!entries.length) return container.innerHTML = `<div class="card anim d-2" style="text-align:center; padding:80px;"><i class="ph-duotone ph-folder-open" style="font-size:4rem; color:var(--primary); margin-bottom:16px;"></i><h3 style="font-size:1.4rem;">No records found</h3><p style="color:var(--text-muted); margin-top:8px;">Import an Excel file for ${fmtDate(selectedCalDate)} to begin analysis.</p></div>`;
+  const mAgg = aggByMember(entries), pMAgg = aggByMember(prevDate?getEntries('daily',prevDate):[]), tAgg = aggTeam(entries), pTAgg = aggTeam(prevDate?getEntries('daily',prevDate):[]);
+  container.innerHTML = buildResultsHTML(Object.keys(mAgg).filter(m=>activeMembers.has(m)).sort(), mAgg, pMAgg, tAgg, pTAgg, fmtDate(selectedCalDate), prevDate?fmtDateShort(prevDate):null, 'daily', 'daily_table');
+}
+
+function buildResultsHTML(allMems, memberAgg, prevMemberAgg, teamAgg, prevTeamAgg, label, prevLabel, prefix, tableId) {
+  let html = `<div class="section-title anim d-2"><i class="ph-duotone ph-chart-line-up"></i> Executive Overview</div><div class="kpi-grid">`;
+  let animDelay = 2;
+  for (const kpi of KPI_NAMES) {
+    const val=teamAgg[kpi], s=getStatus(val,kpi), cfg=KPI_CONFIG[kpi];
+    let dHtml=`<div class="kpi-delta" style="background:transparent; color:var(--text-light); padding:0;">No baseline</div>`;
+    if (prevTeamAgg && val!=null && prevTeamAgg[kpi]!=null) {
+      const diff=val-prevTeamAgg[kpi], isGood=cfg.lowerIsBetter?diff<=0:diff>=0;
+      dHtml=`<div class="kpi-delta ${isGood?'good':'bad'}"><i class="ph-bold ${isGood?'ph-trend-up':'ph-trend-down'}"></i> ${Math.abs(diff).toFixed(kpi==='Classification'?1:0)}${kpi==='Classification'?'%':''}</div>`;
+    }
+    
+    let pct=0; if(val!==null){if(cfg.lowerIsBetter)pct=Math.max(0,Math.min(100,((cfg.minimum-val)/(cfg.minimum-cfg.target))*100));else pct=Math.max(0,Math.min(100,(val/cfg.target)*100));}
+    const pColor = s==='green'?'var(--success)':s==='yellow'?'var(--warning)':s==='red'?'var(--danger)':'var(--primary)';
+
+    html += `<div class="kpi-card ${s} anim d-${animDelay}">
+      <div class="kpi-header"><div class="kpi-icon-wrap"><i class="ph-duotone ${cfg.icon}"></i></div>${cfg.isTeam?`<span style="font-size:0.7rem;padding:6px 12px;border-radius:8px;background:var(--primary-light);color:var(--primary);font-weight:900;letter-spacing:0.05em;">TEAM KPI</span>`:''}</div>
+      <div class="kpi-label">${kpi}</div><div class="kpi-value ${s}">${fmtVal(val,kpi)}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pColor}"></div></div>
+      <div class="kpi-footer" style="margin-top:16px;">${dHtml}<div class="kpi-target"><i class="ph-bold ph-crosshair"></i> Target: ${fmtVal(cfg.target,kpi)}</div></div>
+    </div>`;
+    animDelay = animDelay > 4 ? 2 : animDelay + 1;
+  }
+  
+  html += `</div><div class="card anim d-4" style="padding:0; overflow:hidden;"><div style="padding:24px 32px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border);"><h2 style="font-size:1.2rem; font-weight:800; display:flex; align-items:center; gap:12px;"><i class="ph-duotone ph-table" style="color:var(--primary); font-size:1.6rem;"></i> Agent Breakdown</h2><button class="btn btn-outline btn-sm" onclick="exportToCSV('${tableId}', '${prefix}_export')"><i class="ph-bold ph-download-simple"></i> Download CSV</button></div><div class="table-wrapper" id="${tableId}" style="border:none; border-radius:0; box-shadow:none;"><table><thead><tr><th>Agent</th>`;
+  for (const kpi of KPI_NAMES) html += `<th>${kpi}</th>`;
+  html += `<th>Health Score</th></tr></thead><tbody>`;
+  
+  for (const m of allMems) {
+    const score=memberScore(memberAgg[m]||{});
+    html += `<tr><td>${m}</td>`;
+    for (const kpi of KPI_NAMES) {
+      const tv=memberAgg[m]?.[kpi]??null, s=getStatus(tv,kpi), col=s==='green'?'var(--success)':s==='yellow'?'var(--warning)':s==='red'?'var(--danger)':'var(--text-muted)';
+      html += `<td style="color:${col};">${fmtVal(tv,kpi)}</td>`;
+    }
+    html += `<td><span class="badge" style="background:${scoreColor(score)}15; color:${scoreColor(score)}; border: 1px solid ${scoreColor(score)}30;">${score!==null?score+'%':'—'}</span></td></tr>`;
+  }
+  const tScore=memberScore(teamAgg);
+  html += `<tr class="team-row"><td><i class="ph-bold ph-users-three" style="margin-right:8px"></i> Team Average</td>`;
+  for (const kpi of KPI_NAMES) {
+    const val=teamAgg[kpi], s=getStatus(val,kpi), col=s==='green'?'var(--success)':s==='yellow'?'var(--warning)':s==='red'?'var(--danger)':'var(--primary)';
+    html += `<td style="color:${col};">${fmtVal(val,kpi)}</td>`;
+  }
+  html += `<td><span class="badge" style="background:${scoreColor(tScore)}15; color:${scoreColor(tScore)}; border: 1px solid ${scoreColor(tScore)}30;">${tScore!=null?tScore+'%':'—'}</span></td></tr></tbody></table></div></div>`;
+  return html;
+}
+
+// Weekly
+function renderWeeklyTab() {
+  const weeksWithData = new Set(Object.keys(allData.weekly||{})), year = new Date().getFullYear();
+  let weekBoxes = '';
+  for (let w=1; w<=53; w++) {
+    const wk = `W${String(w).padStart(2,'0')}_${year}`, hasData = weeksWithData.has(wk);
+    weekBoxes += `<div class="selection-box ${hasData?'has-data':''} ${wk===selectedWeek?'selected':''}" onclick="selectedWeek='${wk}';renderWeeklyTab()"><span style="font-size:1.4rem; font-weight:800;">W${w}</span><span style="font-size:0.8rem; font-weight:600;">${hasData?'Data Found':'Empty'}</span></div>`;
+  }
+  document.getElementById('weekly-content').innerHTML = `
+    <div class="card anim d-1">
+      <div style="display:flex;justify-content:space-between; align-items:center; margin-bottom:32px;">
+        <h2 style="font-size:1.4rem; font-weight:800; display:flex; align-items:center; gap:12px;"><i class="ph-duotone ph-calendar-check" style="color:var(--primary); font-size:1.8rem;"></i> Weekly Rollups (${year})</h2>
+        ${isAdmin?`<button class="btn btn-primary" onclick="document.getElementById('weeklyFileInput').click()"><i class="ph-bold ph-upload-simple"></i> Import File</button><input type="file" id="weeklyFileInput" accept=".xlsx,.xls,.csv" style="display:none">`:''}
+      </div>
+      <div id="weeklyUploadStatus" style="font-size:0.95rem;font-weight:700;text-align:right;margin-bottom:16px;"></div>
+      <div class="selection-grid">${weekBoxes}</div>
+      <div style="margin-top:32px; border-top:1px solid var(--border); padding-top:24px;">
+        <label style="font-weight:700; color:var(--text-muted); margin-bottom:8px; display:block;">Compare Against</label>
+        <select id="weekCompareSelect" onchange="renderWeeklyContent()" style="width:100%; border-radius:30px;"><option value="">None Selected</option>${[...weeksWithData].sort().map(w=>`<option value="${w}">Baseline: ${w.split('_')[0]}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div id="weeklyResults"></div>`;
+    
+  if(isAdmin) {
+      const fileInput = document.getElementById('weeklyFileInput');
+      if (fileInput) {
+          fileInput.onchange = function(e) {
+              if (!selectedWeek) {
+                  alert('Please select a week block first');
+                  return;
+              }
+              handleFileUpload(e, 'weekly', selectedWeek, 'weeklyUploadStatus');
+          };
+      }
+  }
+  
+  renderWeeklyContent();
+}
+
+function renderWeeklyContent() {
+  const container = document.getElementById('weeklyResults'); if(!container) return;
+  if(!selectedWeek) return container.innerHTML='';
+  const entries = getEntries('weekly', selectedWeek); if(!entries.length) return container.innerHTML=`<div class="card anim d-2" style="text-align:center; padding:80px;"><i class="ph-duotone ph-folder-open" style="font-size:4rem; color:var(--primary); margin-bottom:16px;"></i><h3 style="font-size:1.4rem;">No records found</h3></div>`;
+  const cmp = document.getElementById('weekCompareSelect')?.value, cmpE = cmp?getEntries('weekly',cmp):[], tAgg = aggTeam(entries);
+  
+  let html = buildResultsHTML(Object.keys(aggByMember(entries)).filter(m=>activeMembers.has(m)).sort(), aggByMember(entries), cmp?aggByMember(cmpE):{}, tAgg, cmp?aggTeam(cmpE):null, weekKeyToLabel(selectedWeek), cmp?cmp.split('_')[0]:null, 'weekly', 'weekly_table');
+  
+  const allWeeks = Object.keys(allData.weekly||{}).sort();
+  if (allWeeks.length > 1) {
+    html += `<div class="section-title anim d-4" style="margin-top:40px;"><i class="ph-duotone ph-trend-up"></i> Velocity Trends</div><div class="kpi-grid anim d-4">`;
+    for (const kpi of KPI_NAMES) html += `<div class="card" style="margin-bottom:0; padding:24px;"><div class="card-title" style="font-size:1rem;">${kpi}</div><div style="position:relative; height:180px; width:100%;"><canvas id="wowChart_${kpi.replace(/\s/g,'_')}"></canvas></div></div>`;
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+
+  if (allWeeks.length > 1) {
+    const primaryCol = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    for (const kpi of KPI_NAMES) {
+      const id='wowChart_'+kpi.replace(/\s/g,'_'); if(charts[id]) charts[id].destroy();
+      const ctx=document.getElementById(id); if (!ctx) continue;
+      const data=allWeeks.map(w=>{ const t=aggTeam(getEntries('weekly',w)); return t[kpi]!==null?(kpi==='Classification'?parseFloat(t[kpi].toFixed(1)):Math.round(t[kpi])):null; });
+      charts[id]=new Chart(ctx,{ type:'line', data: { labels:allWeeks.map(w=>w.split('_')[0]), datasets:[{ label:kpi, data, borderColor:primaryCol, backgroundColor:primaryCol+'15', tension:0.4, fill:true, borderWidth: 4, pointRadius:0, pointHoverRadius:8, pointBackgroundColor:primaryCol }]}, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales: { x: { display: false }, y: { display: false } }, interaction: { mode: 'index', intersect: false } } });
+    }
+  }
+}
+
+// Monthly
+function renderMonthlyTab() {
+  const monthsWithData = new Set(Object.keys(allData.monthly||{})), year = new Date().getFullYear(), mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let monthBoxes = '';
+  for (let m=0; m<12; m++) {
+    const mk = `${year}-${String(m+1).padStart(2,'0')}`, hasData = monthsWithData.has(mk);
+    monthBoxes += `<div class="selection-box ${hasData?'has-data':''} ${mk===selectedMonth?'selected':''}" onclick="selectedMonth='${mk}';renderMonthlyTab()"><span style="font-size:1.4rem; font-weight:800;">${mNames[m]}</span><span style="font-size:0.8rem; font-weight:600;">${hasData?'Available':'—'}</span></div>`;
+  }
+  document.getElementById('monthly-content').innerHTML = `
+    <div class="card anim d-1">
+      <div style="display:flex;justify-content:space-between; align-items:center; margin-bottom:32px;">
+        <h2 style="font-size:1.4rem; font-weight:800; display:flex; align-items:center; gap:12px;"><i class="ph-duotone ph-chart-polar" style="color:var(--primary); font-size:1.8rem;"></i> Monthly Trends (${year})</h2>
+        ${isAdmin?`<button class="btn btn-primary" onclick="document.getElementById('monthlyFileInput').click()"><i class="ph-bold ph-upload-simple"></i> Import File</button><input type="file" id="monthlyFileInput" accept=".xlsx,.xls,.csv" style="display:none">`:''}
+      </div>
+      <div id="monthlyUploadStatus" style="font-size:0.95rem;font-weight:700;text-align:right;margin-bottom:16px;"></div>
+      <div class="selection-grid">${monthBoxes}</div>
+      <div style="margin-top:32px; border-top:1px solid var(--border); padding-top:24px;">
+        <label style="font-weight:700; color:var(--text-muted); margin-bottom:8px; display:block;">Compare Against</label>
+        <select id="monthCompareSelect" onchange="renderMonthlyContent()" style="width:100%; border-radius:30px;"><option value="">None Selected</option>${[...monthsWithData].sort().map(m=>`<option value="${m}">Baseline: ${fmtMonthShort(m)}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div id="monthlyResults"></div>`;
+    
+  if(isAdmin) {
+      const fileInput = document.getElementById('monthlyFileInput');
+      if (fileInput) {
+          fileInput.onchange = function(e) {
+              if (!selectedMonth) {
+                  alert('Please select a month block first');
+                  return;
+              }
+              handleFileUpload(e, 'monthly', selectedMonth, 'monthlyUploadStatus');
+          };
+      }
+  }
+  
+  renderMonthlyContent();
+}
+
+function renderMonthlyContent() {
+  const container = document.getElementById('monthlyResults'); if(!container) return;
+  if(!selectedMonth) return container.innerHTML='';
+  const entries = getEntries('monthly', selectedMonth); if(!entries.length) return container.innerHTML=`<div class="card anim d-2" style="text-align:center; padding:80px;"><i class="ph-duotone ph-folder-open" style="font-size:4rem; color:var(--primary); margin-bottom:16px;"></i><h3 style="font-size:1.4rem;">No records found</h3></div>`;
+  const cmp = document.getElementById('monthCompareSelect')?.value, cmpE = cmp?getEntries('monthly',cmp):[], tAgg = aggTeam(entries);
+  
+  let html = buildResultsHTML(Object.keys(aggByMember(entries)).filter(m=>activeMembers.has(m)).sort(), aggByMember(entries), cmp?aggByMember(cmpE):{}, tAgg, cmp?aggTeam(cmpE):null, fmtMonth(selectedMonth), cmp?fmtMonthShort(cmp):null, 'monthly', 'monthly_table');
+  
+  const allMonths = Object.keys(allData.monthly||{}).sort();
+  if (allMonths.length > 1) {
+    html += `<div class="section-title anim d-4" style="margin-top:40px;"><i class="ph-duotone ph-chart-bar"></i> Macro Performance</div><div class="kpi-grid anim d-4">`;
+    for (const kpi of KPI_NAMES) html += `<div class="card" style="margin-bottom:0; padding:24px;"><div class="card-title" style="font-size:1rem;">${kpi}</div><div style="position:relative; height:180px; width:100%;"><canvas id="mom_${kpi.replace(/\s/g,'_')}"></canvas></div></div>`;
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+
+  if (allMonths.length > 1) {
+    const primaryCol = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    for (const kpi of KPI_NAMES) {
+      const id='mom_'+kpi.replace(/\s/g,'_'); if(charts[id]) charts[id].destroy();
+      const ctx=document.getElementById(id); if (!ctx) continue;
+      const data=allMonths.map(m=>{ const t=aggTeam(getEntries('monthly',m)); return t[kpi]!==null?(kpi==='Classification'?parseFloat(t[kpi].toFixed(1)):Math.round(t[kpi])):null; });
+      charts[id]=new Chart(ctx,{ type:'bar', data: { labels:allMonths.map(x=>x.substring(5)), datasets:[{ label:kpi, data, backgroundColor:primaryCol, borderRadius: 10 }]}, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales: { x: { display: false }, y: { display: false } }, interaction: { mode: 'index', intersect: false } } });
+    }
+  }
+}
+
+// Config
+function renderTargetsGrid() {
+  const grid = document.getElementById('targetsGrid'); grid.innerHTML = '';
+  for (const [kpi, cfg] of Object.entries(KPI_CONFIG)) {
+    grid.innerHTML += `<div class="target-config-card">
+      <div class="tc-header"><span class="tc-title"><i class="ph-duotone ${cfg.icon}" style="color:var(--primary); font-size:1.6rem;"></i>${kpi}</span><span style="font-size:0.75rem; font-weight:800; background:var(--surface-hover); padding:6px 12px; border-radius:12px; border:1px solid var(--border);">${cfg.lowerIsBetter?'↓ Low is better':'↑ High is better'}</span></div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--success-bg); border-radius:12px; border:1px solid rgba(16,185,129,0.2);"><span style="font-weight:700; color:var(--success);">Target</span><span style="font-weight:900; font-size:1.2rem; color:var(--success);">${fmtVal(cfg.target,kpi)}</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--warning-bg); border-radius:12px; border:1px solid rgba(245,158,11,0.2);"><span style="font-weight:700; color:var(--warning);">Warning</span><span style="font-weight:900; font-size:1.2rem; color:var(--warning);">${fmtVal(cfg.threshold,kpi)}</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:var(--danger-bg); border-radius:12px; border:1px solid rgba(239,68,68,0.2);"><span style="font-weight:700; color:var(--danger);">Critical</span><span style="font-weight:900; font-size:1.2rem; color:var(--danger);">${fmtVal(cfg.minimum,kpi)}</span></div>
+      </div>
+      ${isAdmin ? `<button class="btn btn-outline" style="width:100%; border-radius:30px; margin-top:10px;" onclick="editKPI('${kpi}')"><i class="ph-bold ph-faders"></i> Adjust</button>` : ''}
+    </div>`;
+  }
+}
+
+function editKPI(kpi) {
+  const cfg = KPI_CONFIG[kpi];
+  document.getElementById('modalTitle').innerHTML = `<i class="ph-duotone ph-sliders-horizontal" style="color:var(--primary); font-size:2rem; margin-right:12px; vertical-align:middle;"></i> Tuning: ${kpi}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:24px;">
+      <label style="font-weight:800; font-size:1rem;">Target Value (Optimal) <input type="number" id="kpiTarget" value="${cfg.target}" style="width:100%; margin-top:12px; border-radius:20px;" step="any"></label>
+      <label style="font-weight:800; font-size:1rem;">Threshold (Warning) <input type="number" id="kpiWarn" value="${cfg.threshold}" style="width:100%; margin-top:12px; border-radius:20px;" step="any"></label>
+      <label style="font-weight:800; font-size:1rem;">Minimum (Critical) <input type="number" id="kpiMin" value="${cfg.minimum}" style="width:100%; margin-top:12px; border-radius:20px;" step="any"></label>
+    </div>`;
+  document.getElementById('modalConfirmBtn').onclick = async () => {
+    KPI_CONFIG[kpi].target = parseFloat(document.getElementById('kpiTarget').value);
+    KPI_CONFIG[kpi].threshold = parseFloat(document.getElementById('kpiWarn').value);
+    KPI_CONFIG[kpi].minimum = parseFloat(document.getElementById('kpiMin').value);
+    await saveState(); renderTargetsGrid(); closeModal();
+  };
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function renderMemberGrid() {
+  const grid = document.getElementById('memberGrid'); grid.innerHTML = '';
+  [...members].sort().forEach(m => {
+    const isActive = activeMembers.has(m);
+    grid.innerHTML += `<div class="selection-box ${isActive?'selected':''}" style="flex-direction:row; justify-content:space-between; align-items:center; padding:16px 20px;">
+      <span style="font-weight:700; font-size:1.1rem; text-align:left;">${m}</span>
+      ${isAdmin ? `<div style="display:flex; gap:12px;">
+        <button class="theme-toggle" style="width:36px; height:36px; background:var(--glass-bg); border:none;" onclick="toggleMember('${m.replace(/'/g,"\\'")}')"><i class="ph-bold ${isActive?'ph-pause':'ph-play'}"></i></button>
+        <button class="theme-toggle" style="width:36px; height:36px; background:var(--danger-bg); color:var(--danger); border:none;" onclick="confirmRemove('${m.replace(/'/g,"\\'")}')"><i class="ph-bold ph-trash"></i></button>
+      </div>` : ''}</div>`;
+  });
+}
+
+function toggleMember(name) { if(!isAdmin)return; activeMembers.has(name) ? activeMembers.delete(name) : activeMembers.add(name); saveState(); renderMemberGrid(); }
+function confirmRemove(name) { if(!isAdmin)return; document.getElementById('modalTitle').innerHTML=`<i class="ph-duotone ph-user-minus" style="color:var(--danger)"></i> Remove Agent`; document.getElementById('modalBody').innerHTML=`<p>Are you sure you want to hide "<strong>${name}</strong>"? Their historical data remains stored but will be hidden from reports.</p>`; document.getElementById('modalConfirmBtn').onclick=()=>{ members=members.filter(m=>m!==name); activeMembers.delete(name); saveState(); renderMemberGrid(); closeModal(); }; document.getElementById('modalOverlay').classList.add('open'); }
+function addMember() { if(!isAdmin)return; const inp=document.getElementById('newMemberInput'), name=inp.value.trim(); if(!name||members.includes(name))return; members.push(name); activeMembers.add(name); inp.value=''; saveState(); renderMemberGrid(); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); document.getElementById('modalConfirmBtn').onclick=null; }
+function confirmClearAll() { if(!isAdmin)return; document.getElementById('modalTitle').innerHTML=`<i class="ph-duotone ph-warning-octagon" style="color:var(--danger)"></i> Critical Warning`; document.getElementById('modalBody').innerHTML='<p style="color:var(--danger); font-size:1.1rem;">This is an irreversible action. All uploaded snapshots will be deleted immediately. Do you wish to proceed?</p>'; document.getElementById('modalConfirmBtn').onclick=async()=>{ allData={daily:{},weekly:{},monthly:{}}; await saveState(); closeModal(); renderDailyTab(); renderWeeklyTab(); renderMonthlyTab(); }; document.getElementById('modalOverlay').classList.add('open'); }
+function switchTab(name, element) { document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active')); if(element)element.classList.add('active'); document.querySelectorAll('.view-content').forEach(c=>c.classList.remove('active')); document.getElementById('tab-'+name).classList.add('active'); if(name==='daily')renderDailyTab();else if(name==='weekly')renderWeeklyTab();else if(name==='monthly')renderMonthlyTab(); }
+
+document.getElementById('newMemberInput')?.addEventListener('keydown', e => { if(e.key==='Enter') addMember(); });
+init();
+</script>
+</body>
+</html>
